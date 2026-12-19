@@ -1129,8 +1129,9 @@
         <button class="preview-btn" data-weather="snow">❄️ 눈</button>
       </div>
 
-      <div class="preview-label">오늘의 배달 현황</div>
+      <div class="preview-label">오늘의 배달 현황 (시간대별 자동 반영)</div>
       <div class="preview-row" id="deliveryControls">
+        <button class="preview-btn" data-delivery="">자동(시간대별)</button>
         <button class="preview-btn" data-delivery="relaxed">🚚 여유</button>
         <button class="preview-btn" data-delivery="normal">📦 보통</button>
         <button class="preview-btn" data-delivery="busy">💦 땀 뻘뻘</button>
@@ -1561,10 +1562,11 @@
 
     /* ─────────────────────────────────────────────
        오늘의 배달 현황 트럭 (relaxed 여유 / normal 보통 / busy 땀 뻘뻘)
-       사장님이 상태를 바꿀 때는 아래 한 줄만 고치면 됩니다.
+       기본값 'auto' → Asia/Seoul 현재 시각에 따라 아래 시간표로 자동 반영.
+       특정 상태로 고정하고 싶으면 DELIVERY_STATUS를 'relaxed' | 'normal' | 'busy'로,
        또는 주소 뒤에 ?delivery=busy / ?delivery=normal / ?delivery=relaxed
        ───────────────────────────────────────────── */
-    const DELIVERY_STATUS = 'relaxed'; // 'relaxed' | 'normal' | 'busy'
+    const DELIVERY_STATUS = 'auto'; // 'auto' | 'relaxed' | 'normal' | 'busy'
 
     const deliveryInfo = {
       relaxed: {
@@ -1580,6 +1582,27 @@
         text: '지금 주문이 밀려 트럭이 땀 흘리며 열심히 달리고 있어요! 조금만 여유 있게 기다려 주세요 💦'
       }
     };
+
+    // 시간대별 자동 배달 상태 (Asia/Seoul 기준, from 이상 ~ to 미만)
+    const DELIVERY_SCHEDULE = [
+      { from: 8 * 60,       to: 9 * 60,        status: 'relaxed', state: '여유',       text: '아침 문 열었어요! 오늘 배달 준비 중입니다 🚚' },
+      { from: 9 * 60,       to: 10 * 60 + 30,  status: 'busy',    state: '배달 많음',   text: '아침 시장 물건 들어와 정리 중이라 트럭이 땀 흘리며 뛰고 있어요! 💦' },
+      { from: 10 * 60 + 30, to: 12 * 60,       status: 'normal',  state: '적당히 바쁨', text: '오전 정리와 배달이 한창이에요! 순서대로 꼼꼼히 챙겨 갑니다 📦' },
+      { from: 12 * 60,      to: 15 * 60,       status: 'relaxed', state: '여유',       text: '점심시간엔 비교적 여유로워요! 주문 주시면 빠르게 달려갑니다 🚚' },
+      { from: 15 * 60,      to: 16 * 60,       status: 'normal',  state: '적당히 바쁨', text: '오후 장보기 손님이 슬슬 늘고 있어요! 차곡차곡 싣고 출발합니다 📦' },
+      { from: 16 * 60,      to: 19 * 60,       status: 'busy',    state: '배달 많음',   text: '가장 바쁜 시간이라 트럭이 땀 뻘뻘 흘리며 뒤뚱뒤뚱 달리고 있어요! 조금만 여유 있게 기다려 주세요 💦' },
+      { from: 19 * 60,      to: 23 * 60,       status: 'relaxed', state: '여유',       text: '저녁 시간은 한가해서 배달이 아주 빠르고 여유로워요 🚚' }
+    ];
+    const DELIVERY_CLOSED = { status: 'relaxed', state: '영업 마감', text: '지금은 영업 마감 시간이에요 · 내일 아침 8시에 다시 문 엽니다 🌙' };
+
+    function deliveryByTime() {
+      const k = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+      const mins = k.getHours() * 60 + k.getMinutes();
+      for (const slot of DELIVERY_SCHEDULE) {
+        if (mins >= slot.from && mins < slot.to) return slot;
+      }
+      return DELIVERY_CLOSED;
+    }
 
     function truckMarkup(status) {
       const road = `
@@ -1651,27 +1674,39 @@
 
     let currentDelivery = (function () {
       const p = new URLSearchParams(location.search).get('delivery');
-      return (p === 'relaxed' || p === 'normal' || p === 'busy') ? p : DELIVERY_STATUS;
+      if (p === 'relaxed' || p === 'normal' || p === 'busy') return p;
+      return (DELIVERY_STATUS === 'relaxed' || DELIVERY_STATUS === 'normal' || DELIVERY_STATUS === 'busy') ? DELIVERY_STATUS : 'auto';
     })();
+    let renderedDeliveryKey = '';
 
-    function applyDelivery(status) {
-      if (!deliveryInfo[status]) status = 'relaxed';
-      currentDelivery = status;
+    function applyDelivery(mode) {
+      if (mode !== 'auto' && !deliveryInfo[mode]) mode = 'auto';
+      currentDelivery = mode;
+      const view = (mode === 'auto')
+        ? deliveryByTime()
+        : { status: mode, state: deliveryInfo[mode].state, text: deliveryInfo[mode].text };
+      const key = `${mode}|${view.status}|${view.state}|${view.text}`;
+      if (key === renderedDeliveryKey) return;
+      renderedDeliveryKey = key;
+
       const board = document.getElementById('deliveryBoard');
-      board.setAttribute('data-delivery', status);
-      document.getElementById('truckSvg').innerHTML = truckMarkup(status);
-      document.getElementById('deliveryLabel').textContent = `🚚 오늘의 배달 현황 · ${deliveryInfo[status].state}`;
-      document.getElementById('deliveryText').textContent = deliveryInfo[status].text;
+      board.setAttribute('data-delivery', view.status);
+      document.getElementById('truckSvg').innerHTML = truckMarkup(view.status);
+      const previewSuffix = (mode !== 'auto') ? ' · 미리보기' : '';
+      document.getElementById('deliveryLabel').textContent = `🚚 오늘의 배달 현황 · ${view.state}${previewSuffix}`;
+      document.getElementById('deliveryText').textContent = view.text;
       document.querySelectorAll('#deliveryControls .preview-btn').forEach((b) => {
-        b.classList.toggle('selected', b.dataset.delivery === status);
+        b.classList.toggle('selected', (b.dataset.delivery || 'auto') === currentDelivery);
       });
     }
 
     document.querySelectorAll('#deliveryControls .preview-btn').forEach((btn) => {
-      btn.addEventListener('click', () => applyDelivery(btn.dataset.delivery));
+      btn.addEventListener('click', () => applyDelivery(btn.dataset.delivery || 'auto'));
     });
 
     applyDelivery(currentDelivery);
+    // 페이지를 켜 둔 채 시간대가 바뀌면 자동으로 다시 반영
+    setInterval(() => { if (currentDelivery === 'auto') applyDelivery('auto'); }, 60000);
     renderWeather();
     loadWeather();
   </script>
