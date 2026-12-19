@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>굿마트 가수원점 · 우리 동네 안내판</title>
+  <style>
+    /*
+     * 3가지 후보:
+     * 1. 슈퍼마켓 전단지·행사 가판대 (레드·머스타드·신문지 질감)
+     * 2. 동네 마트 간판의 부드러운 세이지 그린 + 따뜻한 린넨 바탕 + 은은한 계절·명절 패턴
+     * 3. 골목 코너 슈퍼의 주황색 어닝과 나무 진열대
+     *
+     * 선택: 2번 — 쨍한 원색을 피하고 눈이 편안한 차분한 톤으로 누르되,
+     * 배경 전체의 미세한 격자/도트 질감과 간판 속 계절·명절별 SVG 실루엣 패턴으로 품격을 더한다.
+     */
+    :root {
+      --bg: #F4F1EA;
+      --surface: #FFFFFF;
+      --surface-warm: #FAF7F0;
+      --green: #35634D;
+      --green-deep: #244636;
+      --green-soft: #E8F0EC;
+      --sign-grad: linear-gradient(135deg, #3A6B54, #284C3B, #457A61, #284C3B);
+      --red: #B84A39;
+      --red-soft: #F9ECEA;
+      --ink: #222522;
+      --ink-muted: #5C625B;
+      --line: #E4DFD4;
+      --radius: 16px;
+      --bg-pattern: radial-gradient(rgba(53, 99, 77, 0.06) 1px, transparent 1px);
+    }
+
+    /* 계절 테마 (차분하고 부드러운 뮤트 톤) */
+    body[data-season="spring"] {
+      --bg: #F4F6F1;
+      --green: #46785A;
+      --green-deep: #2F543E;
+      --green-soft: #EAF2EC;
+      --sign-grad: linear-gradient(135deg, #528767, #386349, #679A7B, #3E6C50);
+      --bg-pattern: radial-gradient(rgba(70, 120, 90, 0.065) 1.1px, transparent 1.1px);
+    }
+    body[data-season="summer"] {
+      --bg: #EFF5F6;
+      --green: #2F6E78;
+      --green-deep: #1E4E56;
+      --green-soft: #E4F0F2;
+      --sign-grad: linear-gradient(135deg, #397D88, #245760, #488F9A, #2A646E);
+      --bg-pattern: radial-gradient(rgba(47, 110, 120, 0.06) 1.1px, transparent 1.1px);
+    }
+    body[data-season="autumn"] {
+      --bg: #F6F1EA;
+      --green: #8C5638;
+      --green-deep: #623A24;
+      --green-soft: #F3E8E0;
+      --sign-grad: linear-gradient(135deg, #986040, #6B4028, #AD7250, #78492E);
+      --bg-pattern: radial-gradient(rgba(140, 86, 56, 0.065) 1.1px, transparent 1.1px);
+    }
+    body[data-season="winter"] {
+      --bg: #F2F3F5;
+      --green: #35634D;
+      --green-deep: #244636;
+      --green-soft: #E7EFEA;
+      --sign-grad: linear-gradient(135deg, #3D6C56, #284B3B, #4A7D65, #2E5442);
+      --bg-pattern: radial-gradient(rgba(53, 99, 77, 0.055) 1.1px, transparent 1.1px);
+    }
+
+    /* 명절 · 특별 시즌 (부드럽게 눌린 고급 톤) */
+    body[data-special="christmas"] {
+      --bg: #F7F3F1;
+      --green: #8C4343;
+      --green-deep: #5E2B2B;
+      --green-soft: #F5E8E8;
+      --sign-grad: linear-gradient(135deg, #8E4444, #345946, #7C3A3A, #2B4B3A);
+      --bg-pattern: radial-gradient(rgba(140, 67, 67, 0.055) 1.1px, transparent 1.1px);
+    }
+    body[data-special="seollal"] {
+      --bg: #F8F4EE;
+      --green: #8A4B58;
+      --green-deep: #5E303A;
+      --green-soft: #F4E8EB;
+      --sign-grad: linear-gradient(135deg, #8F4E5B, #62333D, #A36052, #6F3A45);
+    }
+    body[data-special="daeboreum"] {
+      --bg: #F1F3F7;
+      --green: #3D4E78;
+      --green-deep: #273352;
+      --green-soft: #E6EAF4;
+      --sign-grad: linear-gradient(135deg, #3A4B73, #24304D, #4B5E8B, #2B395B);
+    }
+    body[data-special="chuseok"] {
+      --bg: #F7F3EB;
+      --green: #8A6232;
+      --green-deep: #5E421F;
+      --green-soft: #F2EADF;
+      --sign-grad: linear-gradient(135deg, #946B38, #634522, #A87B44, #6F4E27);
+    }
+
+    /* 시간대별 분위기 */
+    body[data-daypart="morning"] {
+      --surface-warm: #FCFBF7;
+    }
+    body[data-daypart="afternoon"] {
+      --surface-warm: #FAF7F0;
+    }
+    body[data-daypart="evening"] {
+      --bg: #222624;
+      --surface: #2B302D;
+      --surface-warm: #313734;
+      --ink: #EEF0ED;
+      --ink-muted: #B4BBB3;
+      --line: #3D4440;
+      --red: #E07A68;
+      --red-soft: #3D2B27;
+      --bg-pattern: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body:not([data-daypart="morning"]):not([data-daypart="afternoon"]) {
+        --bg: #181C1A;
+        --surface: #212623;
+        --surface-warm: #272D29;
+        --ink: #EEF0ED;
+        --ink-muted: #AEB5AD;
+        --line: #343B37;
+        --red: #E07A68;
+        --red-soft: #3B2824;
+        --bg-pattern: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      background-image: var(--bg-pattern);
+      background-size: 20px 20px;
+      color: var(--ink);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      transition: background-color 0.45s ease, color 0.35s ease;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    @keyframes gradShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .signboard {
+      background: var(--sign-grad);
+      background-size: 220% 220%;
+      animation: gradShift 14s ease infinite;
+      color: #FFFFFF;
+      border-radius: 22px;
+      padding: 24px 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      transition: background 0.45s ease;
+    }
+
+    /* 간판 내부 우측 직관적인 시즌 캐릭터 일러스트 */
+    .sign-pattern {
+      position: absolute;
+      right: 6px;
+      top: 6px;
+      width: 170px;
+      height: 150px;
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .top-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.55; }
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #86EFAC;
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+    .dot.closed {
+      background: #FCD34D;
+      animation: none;
+    }
+
+    .greeting-line {
+      font-size: 14px;
+      font-weight: 600;
+      color: rgba(255, 248, 225, 0.95);
+      margin: 0 0 8px;
+      line-height: 1.55;
+      position: relative;
+      z-index: 1;
+    }
+
+    .signboard h1 {
+      font-family: "Do Hyeon", Pretendard, sans-serif;
+      font-size: 36px;
+      font-weight: 400;
+      margin: 0 0 4px;
+      line-height: 1.15;
+      position: relative;
+      z-index: 1;
+    }
+
+    .signboard .sub {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.88);
+      margin: 0 0 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ticker-box {
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 46px;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ticker-text {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #FFFDF5;
+      animation: fadeSlide 0.35s ease;
+    }
+    .ticker-icon {
+      flex-shrink: 0;
+      line-height: 1.45;
+    }
+    .ticker-lines {
+      min-width: 0;
+    }
+
+    .ticker-dots {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .ticker-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      transition: background 0.2s ease, width 0.2s ease;
+    }
+    .ticker-dots span.on {
+      background: #FFFFFF;
+      width: 14px;
+      border-radius: 999px;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .call-btn, .map-jump-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .call-btn { background: rgba(255, 255, 255, 0.96); color: var(--green-deep); }
+    .map-jump-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 26px 0 12px;
+    }
+    .section-head h2 {
+      font-family: "Do Hyeon", Pretendard, sans-serif;
+      font-size: 24px;
+      font-weight: 400;
+      margin: 0;
+    }
+    .section-head .note { font-size: 13px; color: var(--ink-muted); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #FFFFFF;
+    }
+
+    .deals-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+    .deal-card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.35s ease;
+    }
+    .deal-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+      border-color: var(--green);
+    }
+    .deal-card.is-sale {
+      border-color: rgba(184, 74, 57, 0.28);
+      background: linear-gradient(180deg, var(--surface) 0%, var(--surface-warm) 100%);
+    }
+
+    .thumb-box {
+      width: 78px;
+      height: 78px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 28px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .deal-price-compare {
+      font-size: 13px;
+      color: var(--ink-muted);
+      text-decoration: line-through;
+    }
+    .deal-save-pill {
+      display: inline-block;
+      background: var(--red-soft);
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .deal-card.is-sale .thumb-box {
+      background: var(--red-soft);
+      border-color: rgba(184, 74, 57, 0.2);
+    }
+
+    .deal-body { flex: 1; min-width: 0; }
+    .deal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+
+    .badge-sale {
+      display: inline-block;
+      background: var(--red);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .badge-new {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .deal-maker { font-size: 13px; color: var(--ink-muted); font-weight: 600; }
+    .deal-name { font-size: 17px; font-weight: 700; margin: 0 0 3px; line-height: 1.35; }
+    .deal-desc { font-size: 14px; color: var(--ink-muted); margin: 0; }
+    .deal-price-line { margin-top: 8px; display: flex; align-items: baseline; gap: 8px; }
+    .deal-price { font-size: 19px; font-weight: 800; color: var(--red); font-variant-numeric: tabular-nums; }
+    .deal-unit { font-size: 13px; color: var(--ink-muted); }
+    .in-store-note { margin-top: 8px; display: inline-block; font-size: 13px; font-weight: 600; color: var(--green); }
+
+    .info-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .info-card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      transition: background 0.35s ease;
+    }
+    .info-card h3 { font-size: 17px; font-weight: 700; margin: 0 0 6px; }
+    .info-card p { margin: 0; font-size: 15px; color: var(--ink-muted); }
+    .info-card strong.hi { color: var(--ink); font-weight: 700; }
+
+    .map-card {
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .map-head { padding: 16px 16px 12px; }
+    .map-head h3 { margin: 0 0 4px; font-size: 18px; }
+    .map-head p { margin: 0; font-size: 14px; color: var(--ink-muted); }
+    .map-links { display: flex; gap: 8px; padding: 12px 16px 16px; flex-wrap: wrap; }
+
+    .ext-link {
+      flex: 1;
+      min-width: 130px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--surface-warm);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 0 12px;
+    }
+
+    .owner-box {
+      margin-top: 26px;
+      background: var(--green-soft);
+      border: 1.5px solid var(--green);
+      border-radius: var(--radius);
+      padding: 16px;
+      color: #222522;
+    }
+    .owner-box h3 { margin: 0 0 6px; font-size: 16px; color: var(--green-deep); }
+    .owner-box p { margin: 0 0 12px; font-size: 14px; }
+    .preview-label { font-size: 12px; font-weight: 700; color: #3E443D; margin: 8px 0 5px; }
+    .preview-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .preview-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(0,0,0,0.14);
+      background: rgba(255,255,255,0.9);
+      color: #222522;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preview-btn.selected {
+      background: var(--green);
+      color: #FFFFFF;
+      border-color: var(--green);
+    }
+
+    .prompt-btn {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 46px;
+      background: var(--green);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    body:not(.owner-view) .owner-box { display: none; }
+
+    @media (min-width: 700px) {
+      .wrap { padding: 28px 24px 48px; }
+      .signboard { padding: 28px; }
+      .signboard h1 { font-size: 42px; }
+      .deals-grid { grid-template-columns: repeat(2, 1fr); }
+      .info-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body data-season="winter" data-daypart="morning">
+  <main class="wrap">
+    <header class="signboard">
+      <!-- 계절·명절별 직관적 캐릭터 일러스트 -->
+      <svg class="sign-pattern" id="signPattern" viewBox="0 0 180 150" aria-hidden="true"></svg>
+
+      <div class="top-badges">
+        <span class="status-pill" id="openPill">
+          <span class="dot" id="openDot"></span>
+          <span id="openText">매일 08:00 ~ 23:00</span>
+        </span>
+      </div>
+
+      <p class="greeting-line" id="greetingLine">🎄 메리 크리스마스! 따뜻한 연말 장보기</p>
+      <h1>굿마트 가수원점</h1>
+      <p class="sub">연중무휴 우리 동네 장보기</p>
+
+      <div class="ticker-box" aria-live="polite">
+        <div class="ticker-text" id="tickerText">
+          <span class="ticker-icon">🚚</span>
+          <span class="ticker-lines">가수원동 · 도안동 · 관저동<br>배달 가능 (042-543-0205)</span>
+        </div>
+        <div class="ticker-dots" id="tickerDots">
+          <span class="on"></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <a class="call-btn" href="tel:0425430205" style="white-space:nowrap">📞 042-543-0205</a>
+        <a class="map-jump-btn" href="#location-map" style="white-space:nowrap">📍 오시는 길 · 주차</a>
+      </div>
+    </header>
+
+    <section aria-labelledby="deals-title">
+      <div class="section-head">
+        <h2 id="deals-title">굿마트 오늘의 코너</h2>
+        <span class="note">코너를 눌러 구경하세요</span>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="매장 코너">
+        <button class="tab-btn active" data-cat="pick" role="tab" aria-selected="true">👍 사장님 추천</button>
+        <button class="tab-btn" data-cat="sale" role="tab" aria-selected="false">🔥 시즌 특가</button>
+        <button class="tab-btn" data-cat="fruit" role="tab" aria-selected="false">🍎 맛있는 과일</button>
+        <button class="tab-btn" data-cat="veg" role="tab" aria-selected="false">🥬 싱싱한 야채</button>
+      </div>
+
+      <div class="deals-grid" id="dealsGrid">
+        <!-- 1. 사장님 추천 -->
+        <article class="deal-card" data-cat="pick">
+          <div class="thumb-box"><img src="shinramen.jpg" alt="농심 신라면 해물&어묵 4입"></div>
+          <div class="deal-body">
+            <div class="deal-top">
+              <span class="badge-new">사장님 추천</span>
+              <span class="deal-maker">농심</span>
+            </div>
+            <h3 class="deal-name">신라면 해물&amp;어묵 (4입)</h3>
+            <p class="deal-desc">12월 새로 나온 한정판! 시원한 해물·어묵 국물이 일품이에요</p>
+            <div class="deal-price-line">
+              <span class="deal-price">매장 입고</span>
+              <span class="deal-unit">· 시중가 약 6,380원 참고</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="deal-card" data-cat="pick">
+          <div class="thumb-box"><img src="duck.jpg" alt="참프레 제로슈가 오리훈제슬라이스 400g"></div>
+          <div class="deal-body">
+            <div class="deal-top">
+              <span class="badge-new">인기 신상품</span>
+              <span class="deal-maker">참프레</span>
+            </div>
+            <h3 class="deal-name">제로슈가 오리훈제슬라이스 (400g)</h3>
+            <p class="deal-desc">설탕을 뺀 담백한 오리훈제, 프라이팬에 바로 구워 드세요</p>
+            <div class="deal-price-line">
+              <span class="deal-price">냉장 진열 중</span>
+              <span class="deal-unit">· 시중가 약 13,990원 참고</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. 시즌 특가 -->
+        <article class="deal-card is-sale" data-cat="sale">
+          <div class="thumb-box"><img src="maxim.jpg" alt="맥심 모카골드 마일드 400T"></div>
+          <div class="deal-body">
+            <div class="deal-top">
+              <span class="badge-sale">시즌 특가 (예시)</span>
+              <span class="deal-maker">동서식품</span>
+            </div>
+            <h3 class="deal-name">맥심 모카골드 마일드 (400T)</h3>
+            <p class="deal-desc">동네 단골분들이 가장 많이 찾으시는 박스 특가</p>
+            <div class="deal-price-line">
+              <span class="deal-price-compare">71,900원</span>
+              <span class="deal-price">매장가 입력</span>
+              <span class="deal-save-pill">예시 비교</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="deal-card is-sale" data-cat="sale">
+          <div class="thumb-box"><img src="soymilk.jpg" alt="달콤한 삼육두유B 파우치 190ml 15입"></div>
+          <div class="deal-body">
+            <div class="deal-top">
+              <span class="badge-sale">시즌 특가 (예시)</span>
+              <span class="deal-maker">삼육식품</span>
+            </div>
+            <h3 class="deal-name">달콤한 삼육두유B 파우치 (190ml × 15입)</h3>
+            <p class="deal-desc">가볍게 들고 가시기 좋은 한 묶음 행사</p>
+            <div class="deal-price-line">
+              <span class="deal-price-compare">8,800원</span>
+              <span class="deal-price">매장가 입력</span>
+              <span class="deal-save-pill">예시 비교</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. 맛있는 과일 -->
+        <article class="deal-card" data-cat="fruit">
+          <div class="thumb-box" aria-hidden="true">🍊</div>
+          <div class="deal-body">
+            <div class="deal-top">
+              <span class="badge-new">제철 과일</span>
+              <span class="deal-maker">예시 품목</span>
+            </div>
+            <h3 class="deal-name">달콤한 제주 노지 감귤</h3>
+            <p class="deal-desc">과즙이 꽉 찬 새콤달콤 제철 귤 · 봉지/박스 판매</p>
+            <span class="in-store-note">✓ 매장 입구 과일 매대</span>
+          </div>
+        </article>
+
+        <article class="deal-card" data-cat="fruit">
+          <div class="thumb-box" aria-hidden="true">🍎</div>
+          <div class="deal-body">
+            <div class="deal-top">
+              <span class="badge-new">인기 과일</span>
+              <span class="deal-maker">예시 품목</span>
+            </div>
+            <h3 class="deal-name">아삭한 세척 부사 사과</h3>
+            <p class="deal-desc">아침 식사 대용이나 간식으로 좋은 아삭한 식감</p>
+            <span class="in-store-note">✓ 매장 입구 과일 매대</span>
+          </div>
+        </article>
+
+        <!-- 4. 싱싱한 야채 -->
+        <article class="deal-card" data-cat="veg">
+          <div class="thumb-box" aria-hidden="true">🥬</div>
+          <div class="deal-body">
+            <div class="deal-top">
+              <span class="badge-new">새벽 입고</span>
+              <span class="deal-maker">예시 품목</span>
+            </div>
+            <h3 class="deal-name">싱싱한 포항초 · 시금치 / 대파</h3>
+            <p class="deal-desc">오늘 아침 들어온 신선한 잎채소와 국물용 대파</p>
+            <span class="in-store-note">✓ 신선 야채 코너</span>
+          </div>
+        </article>
+
+        <article class="deal-card" data-cat="veg">
+          <div class="thumb-box" aria-hidden="true">🥒</div>
+          <div class="deal-body">
+            <div class="deal-top">
+              <span class="badge-new">매일 반찬</span>
+              <span class="deal-maker">예시 품목</span>
+            </div>
+            <h3 class="deal-name">국내산 애호박 · 양파 · 감자</h3>
+            <p class="deal-desc">집밥 필수 채소, 소포장부터 알뜰 묶음까지 준비했어요</p>
+            <span class="in-store-note">✓ 신선 야채 코너</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="info-title">
+      <div class="section-head">
+        <h2 id="info-title">매장 이용 안내</h2>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <h3>⏰ 영업시간 · 휴무</h3>
+          <p><strong class="hi">매일 오전 8시 ~ 밤 11시</strong><br />연중무휴로 편할 때 오세요</p>
+        </div>
+        <div class="info-card">
+          <h3>🚚 배달 가능 지역</h3>
+          <p><strong class="hi">가수원동 · 도안동 · 관저동</strong><br />전화 주문 문의: 042-543-0205</p>
+        </div>
+        <div class="info-card">
+          <h3>🅿️ 주차 안내</h3>
+          <p><strong class="hi">가수원 시장 주차장</strong> 이용 가능<br />차량으로 편하게 장보러 오세요</p>
+        </div>
+      </div>
+
+      <div class="map-card" id="location-map">
+        <div class="map-head">
+          <h3>📍 오시는 길</h3>
+          <p>대전 서구 가수원동 765-10 (도로명: 계백로1158번길 11)</p>
+        </div>
+        <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=127.3455,36.2985,127.3590,36.3098&amp;layer=mapnik&amp;marker=36.304149,127.352283" loading="lazy" style="width:100%;height:240px;border:0" title="굿마트 가수원점 위치 지도"></iframe>
+        <div class="map-links">
+          <a class="ext-link" href="https://place.map.kakao.com/10140059">카카오맵 길찾기</a>
+          <a class="ext-link" href="https://maps.google.com/?cid=12247740143746937475">구글 지도 보기</a>
+        </div>
+      </div>
+    </section>
+
+    <aside class="owner-box">
+      <h3>미화 님 확인용 · 계절 / 명절 / 시간대 미리보기</h3>
+      <p>실제 손님에게는 오늘 날짜·시각에 맞춰 자동 적용됩니다. 부드러운 톤과 배경 무늬를 버튼으로 바로 확인해 보세요!</p>
+
+      <div class="preview-label">계절 기본</div>
+      <div class="preview-row" id="seasonControls">
+        <button class="preview-btn" data-season="spring">🌸 봄</button>
+        <button class="preview-btn" data-season="summer">🍉 여름</button>
+        <button class="preview-btn" data-season="autumn">🍂 가을</button>
+        <button class="preview-btn" data-season="winter">❄️ 겨울</button>
+      </div>
+
+      <div class="preview-label">명절 · 특별 시즌</div>
+      <div class="preview-row" id="specialControls">
+        <button class="preview-btn" data-special="">자동(평상시)</button>
+        <button class="preview-btn" data-special="christmas">🎄 크리스마스</button>
+        <button class="preview-btn" data-special="seollal">🧧 설날</button>
+        <button class="preview-btn" data-special="daeboreum">🌕 정월대보름</button>
+        <button class="preview-btn" data-special="chuseok">🎑 추석</button>
+      </div>
+
+      <div class="preview-label">시간대</div>
+      <div class="preview-row" id="daypartControls">
+        <button class="preview-btn" data-daypart="morning">☀️ 아침</button>
+        <button class="preview-btn" data-daypart="afternoon">🌤️ 점심</button>
+        <button class="preview-btn" data-daypart="evening">🌙 저녁·야간</button>
+      </div>
+
+      <a class="prompt-btn" href="prompt:굿마트 안내 페이지에 특가 품목 가격이나 소식 추가할게요.">특가 가격 · 매장 소식 업데이트하기</a>
+    </aside>
+  </main>
+
+  <script>
+    const patterns = {
+      // 크리스마스: 산타와 빨간 코 루돌프
+      christmas: `
+        <!-- 루돌프 -->
+        <path d="M118 42 L112 24 M115 32 L106 28 M136 42 L142 24 M139 32 L148 28" stroke="#FDE68A" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <ellipse cx="127" cy="62" rx="18" ry="16" fill="#C68B59"/>
+        <ellipse cx="127" cy="68" rx="11" ry="8" fill="#E6C19C"/>
+        <circle cx="121" cy="58" r="2.2" fill="#1F2937"/>
+        <circle cx="133" cy="58" r="2.2" fill="#1F2937"/>
+        <circle cx="127" cy="67" r="4.5" fill="#EF4444"/>
+        <!-- 산타 -->
+        <circle cx="72" cy="70" r="20" fill="#FDE2C8"/>
+        <path d="M52 62 Q72 22 94 62 Z" fill="#DC2626"/>
+        <circle cx="95" cy="36" r="5" fill="#FFFFFF"/>
+        <rect x="50" y="58" width="44" height="8" rx="4" fill="#FFFFFF"/>
+        <path d="M52 74 Q72 104 92 74 Q72 86 52 74 Z" fill="#FFFFFF"/>
+        <circle cx="65" cy="67" r="2.2" fill="#1F2937"/>
+        <circle cx="79" cy="67" r="2.2" fill="#1F2937"/>
+        <circle cx="72" cy="72" r="3" fill="#F87171"/>
+        <!-- 눈송이 -->
+        <circle cx="38" cy="34" r="2.5" fill="#FFFFFF"/><circle cx="158" cy="48" r="3" fill="#FFFFFF"/><circle cx="48" cy="108" r="2" fill="#FFFFFF"/>
+      `,
+      // 봄: 활짝 핀 꽃과 나비
+      spring: `
+        <path d="M115 130 Q112 95 118 68" stroke="#BBF7D0" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <ellipse cx="104" cy="105" rx="12" ry="6" transform="rotate(-25 104 105)" fill="#86EFAC"/>
+        <circle cx="118" cy="52" r="11" fill="#FBCFE8"/><circle cx="134" cy="62" r="11" fill="#FBCFE8"/>
+        <circle cx="128" cy="78" r="11" fill="#FBCFE8"/><circle cx="108" cy="78" r="11" fill="#FBCFE8"/>
+        <circle cx="102" cy="62" r="11" fill="#FBCFE8"/><circle cx="118" cy="66" r="8" fill="#FDE047"/>
+        <!-- 작은 꽃 & 나비 -->
+        <circle cx="66" cy="92" r="8" fill="#FDE68A"/><circle cx="76" cy="98" r="8" fill="#FDE68A"/>
+        <circle cx="66" cy="104" r="8" fill="#FDE68A"/><circle cx="56" cy="98" r="8" fill="#FDE68A"/>
+        <circle cx="66" cy="98" r="5" fill="#F97316"/>
+        <ellipse cx="70" cy="44" rx="8" ry="5" transform="rotate(-20 70 44)" fill="#FDE047"/>
+        <ellipse cx="82" cy="44" rx="8" ry="5" transform="rotate(20 82 44)" fill="#FDE047"/>
+      `,
+      // 여름: 물놀이 튜브와 파라솔·파도
+      summer: `
+        <!-- 파라솔 -->
+        <path d="M78 52 L78 106" stroke="#FEF3C7" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M44 56 Q78 24 112 56 Z" fill="#F87171"/>
+        <path d="M62 56 Q78 24 94 56 Z" fill="#FFFFFF"/>
+        <!-- 튜브 -->
+        <circle cx="128" cy="84" r="20" fill="none" stroke="#FDE047" stroke-width="9"/>
+        <circle cx="128" cy="84" r="20" fill="none" stroke="#EF4444" stroke-width="9" stroke-dasharray="16 16"/>
+        <!-- 시원한 물결 -->
+        <path d="M30 118 Q55 106 80 118 T130 118 T170 118" stroke="#BAE6FD" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M40 132 Q65 120 90 132 T140 132" stroke="#E0F2FE" stroke-width="3" stroke-linecap="round" fill="none"/>
+      `,
+      // 가을: 떨어지는 단풍잎과 풍요로운 낙엽
+      autumn: `
+        <!-- 큰 단풍잎 -->
+        <path d="M122 30 L128 48 L146 44 L134 58 L148 70 L128 70 L124 88 L118 70 L98 70 L112 58 L100 44 L118 48 Z" fill="#FB923C"/>
+        <!-- 떨어지는 은행잎·낙엽 -->
+        <path d="M68 48 Q56 36 68 28 Q80 36 68 48 Z" fill="#FBBF24"/>
+        <path d="M84 96 Q70 84 86 74 Q98 86 84 96 Z" fill="#F87171"/>
+        <path d="M138 112 Q126 102 140 94 Q152 104 138 112 Z" fill="#FDE047"/>
+        <path d="M45 88 Q65 108 95 125" stroke="#FED7AA" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+      `,
+      // 겨울: 목도리 두른 눈사람과 눈송이
+      winter: `
+        <circle cx="116" cy="96" r="24" fill="#FFFFFF"/>
+        <circle cx="116" cy="60" r="17" fill="#FFFFFF"/>
+        <rect x="98" y="72" width="36" height="8" rx="4" fill="#EF4444"/>
+        <rect x="120" y="74" width="8" height="22" rx="3" fill="#EF4444"/>
+        <circle cx="110" cy="56" r="2.2" fill="#1F2937"/>
+        <circle cx="122" cy="56" r="2.2" fill="#1F2937"/>
+        <polygon points="116,60 128,63 116,65" fill="#F97316"/>
+        <rect x="103" y="36" width="26" height="10" rx="2" fill="#374151"/>
+        <rect x="98" y="44" width="36" height="4" rx="2" fill="#374151"/>
+        <circle cx="58" cy="48" r="3" fill="#FFFFFF"/><circle cx="72" cy="84" r="2.5" fill="#FFFFFF"/><circle cx="155" cy="44" r="3" fill="#FFFFFF"/>
+      `,
+      // 설날: 복주머니
+      seollal: `
+        <path d="M98 44 Q116 32 134 44 L126 56 L106 56 Z" fill="#FBBF24"/>
+        <circle cx="116" cy="86" r="30" fill="#F43F5E"/>
+        <rect x="100" y="54" width="32" height="7" rx="3" fill="#FDE047"/>
+        <text x="116" y="96" text-anchor="middle" font-size="24" font-weight="800" fill="#FEF08A">福</text>
+      `,
+      // 정월대보름: 보름달과 달토끼
+      daeboreum: `
+        <circle cx="118" cy="70" r="38" fill="#FEF08A"/>
+        <ellipse cx="106" cy="74" rx="10" ry="12" fill="#FDE047" opacity="0.6"/>
+        <ellipse cx="116" cy="82" rx="12" ry="10" fill="#FFFFFF"/>
+        <ellipse cx="112" cy="64" rx="3.5" ry="11" fill="#FFFFFF"/>
+        <ellipse cx="120" cy="64" rx="3.5" ry="11" fill="#FFFFFF"/>
+        <circle cx="54" cy="40" r="2.5" fill="#FFFFFF"/><circle cx="68" cy="98" r="2" fill="#FFFFFF"/>
+      `,
+      // 추석: 한가위 보름달과 감
+      chuseok: `
+        <circle cx="120" cy="64" r="34" fill="#FDE047"/>
+        <circle cx="80" cy="96" r="14" fill="#F97316"/>
+        <path d="M74 82 L80 86 L86 82" stroke="#22C55E" stroke-width="3" fill="none"/>
+        <circle cx="104" cy="112" r="12" fill="#FB923C"/>
+        <circle cx="56" cy="44" r="2.5" fill="#FFFFFF"/>
+      `
+    };
+
+    const seasonInfo = {
+      spring: { word: '🌸 산뜻한 봄날 장보기' },
+      summer: { word: '🍉 시원한 여름 장보기' },
+      autumn: { word: '🍂 풍성한 가을 장보기' },
+      winter: { word: '❄️ 따뜻한 겨울 장보기' }
+    };
+
+    const specialInfo = {
+      christmas: { word: '🎄 메리 크리스마스! 따뜻한 연말 장보기' },
+      seollal: { word: '🧧 새해 복 많이 받으세요 · 설 명절 장보기' },
+      daeboreum: { word: '🌕 보름달처럼 넉넉한 정월대보름 장보기' },
+      chuseok: { word: '🎑 풍성한 한가위 · 추석 명절 장보기' }
+    };
+
+    const daypartInfo = {
+      morning: '☀️ 좋은 아침입니다! 오전 8시부터 열려 있어요',
+      afternoon: '🌤️ 알뜰한 낮 장보기 시간이에요',
+      evening: '🌙 퇴근길 저녁 장보기, 밤 11시까지 열려 있어요',
+      night: '✨ 내일 아침 8시에 다시 문 열어요'
+    };
+
+    function detectSpecialByDate(kst) {
+      const y = kst.getFullYear();
+      const m = kst.getMonth() + 1;
+      const d = kst.getDate();
+      const mmdd = m * 100 + d;
+
+      if (m === 12 && d >= 15 && d <= 25) return 'christmas';
+
+      const lunarRanges = {
+        2026: { seollal: [214, 219], daeboreum: [301, 304], chuseok: [922, 927] },
+        2027: { seollal: [204, 209], daeboreum: [219, 222], chuseok: [912, 917] },
+        2028: { seollal: [124, 129], daeboreum: [208, 211], chuseok: [930, 1005] }
+      };
+      const yr = lunarRanges[y];
+      if (yr) {
+        if (mmdd >= yr.seollal[0] && mmdd <= yr.seollal[1]) return 'seollal';
+        if (mmdd >= yr.daeboreum[0] && mmdd <= yr.daeboreum[1]) return 'daeboreum';
+        if (mmdd >= yr.chuseok[0] && mmdd <= yr.chuseok[1]) return 'chuseok';
+      }
+      return '';
+    }
+
+    function applyTheme(season, daypart, special) {
+      const bodyDaypart = daypart === 'night' ? 'evening' : daypart;
+      document.body.setAttribute('data-season', season);
+      document.body.setAttribute('data-daypart', bodyDaypart);
+      const patternKey = special || season;
+      document.getElementById('signPattern').innerHTML = patterns[patternKey] || patterns.winter;
+
+      if (special) {
+        document.body.setAttribute('data-special', special);
+        document.getElementById('greetingLine').innerHTML =
+          `${specialInfo[special].word}<br>${daypartInfo[daypart]}`;
+      } else {
+        document.body.removeAttribute('data-special');
+        document.getElementById('greetingLine').innerHTML =
+          `${seasonInfo[season].word}<br>${daypartInfo[daypart]}`;
+      }
+
+      document.querySelectorAll('#seasonControls .preview-btn').forEach((b) => {
+        b.classList.toggle('selected', !special && b.dataset.season === season);
+      });
+      document.querySelectorAll('#specialControls .preview-btn').forEach((b) => {
+        b.classList.toggle('selected', b.dataset.special === special);
+      });
+      document.querySelectorAll('#daypartControls .preview-btn').forEach((b) => {
+        b.classList.toggle('selected', b.dataset.daypart === bodyDaypart);
+      });
+    }
+
+    const now = new Date();
+    const kst = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+    const month = kst.getMonth() + 1;
+    const hour = kst.getHours();
+    const mins = hour * 60 + kst.getMinutes();
+
+    let currentSeason = 'winter';
+    if (month >= 3 && month <= 5) currentSeason = 'spring';
+    else if (month >= 6 && month <= 8) currentSeason = 'summer';
+    else if (month >= 9 && month <= 11) currentSeason = 'autumn';
+
+    let currentDaypart = 'night';
+    if (hour >= 5 && hour < 12) currentDaypart = 'morning';
+    else if (hour >= 12 && hour < 18) currentDaypart = 'afternoon';
+    else if (hour >= 18 && hour < 23) currentDaypart = 'evening';
+
+    let currentSpecial = detectSpecialByDate(kst);
+    applyTheme(currentSeason, currentDaypart, currentSpecial);
+
+    const isOpen = mins >= 8 * 60 && mins < 23 * 60;
+    const openDot = document.getElementById('openDot');
+    const openText = document.getElementById('openText');
+    if (isOpen) {
+      openDot.classList.remove('closed');
+      openText.textContent = '지금 영업중 · 08:00 ~ 23:00';
+    } else {
+      openDot.classList.add('closed');
+      openText.textContent = '영업 마감 · 매일 08:00 ~ 23:00';
+    }
+
+    document.querySelectorAll('#seasonControls .preview-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentSeason = btn.dataset.season;
+        currentSpecial = '';
+        applyTheme(currentSeason, currentDaypart, currentSpecial);
+      });
+    });
+    document.querySelectorAll('#specialControls .preview-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentSpecial = btn.dataset.special;
+        applyTheme(currentSeason, currentDaypart, currentSpecial);
+      });
+    });
+    document.querySelectorAll('#daypartControls .preview-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentDaypart = btn.dataset.daypart;
+        applyTheme(currentSeason, currentDaypart, currentSpecial);
+      });
+    });
+
+    const messages = [
+      { icon: '🚚', lines: '가수원동 · 도안동 · 관저동<br>배달 가능 (042-543-0205)' },
+      { icon: '🔥', lines: '굿마트 시즌 특가 품목<br>매장 확인 후 바로 구매' },
+      { icon: '🅿️', lines: '가수원 시장 주차장 이용 가능<br>연중무휴 08:00 ~ 23:00' }
+    ];
+    let msgIdx = 0;
+    const tickerEl = document.getElementById('tickerText');
+    const dotEls = document.querySelectorAll('#tickerDots span');
+
+    setInterval(() => {
+      msgIdx = (msgIdx + 1) % messages.length;
+      tickerEl.style.animation = 'none';
+      void tickerEl.offsetWidth;
+      tickerEl.style.animation = 'fadeSlide 0.35s ease';
+      tickerEl.innerHTML = `<span class="ticker-icon">${messages[msgIdx].icon}</span><span class="ticker-lines">${messages[msgIdx].lines}</span>`;
+      dotEls.forEach((d, i) => d.classList.toggle('on', i === msgIdx));
+    }, 3800);
+
+    const tabs = document.querySelectorAll('.tab-btn');
+    const cards = document.querySelectorAll('.deal-card');
+    function filterCat(cat) {
+      tabs.forEach((b) => {
+        const active = b.dataset.cat === cat;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      cards.forEach((card) => {
+        card.style.display = card.dataset.cat === cat ? 'flex' : 'none';
+      });
+    }
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => filterCat(btn.dataset.cat));
+    });
+    filterCat('pick');
+    if (new URLSearchParams(location.search).has('owner')) document.body.classList.add('owner-view');
+  </script>
+</body>
+</html>
