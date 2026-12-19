@@ -893,7 +893,7 @@
     <!-- 오늘의 배달 현황 트럭 위젯 -->
     <section class="delivery-board" id="deliveryBoard" data-delivery="relaxed" aria-label="오늘의 배달 현황">
       <div class="delivery-truck-wrap" aria-hidden="true">
-        <svg id="truckSvg" viewBox="0 0 160 96" role="presentation"></svg>
+        <svg id="truckSvg" viewBox="-4 -10 168 108" role="presentation"></svg>
       </div>
       <div class="delivery-copy">
         <span class="delivery-label" id="deliveryLabel">🚚 오늘의 배달 현황 · 여유</span>
@@ -1607,7 +1607,7 @@
     function truckMarkup(status) {
       const road = `
         <g class="road-dashes">
-          ${[2, 26, 50, 74, 98, 122, 146].map((x) => `<rect class="truck-road-dash" x="${x}" y="84.4" width="14" height="2.8" rx="1.4"/>`).join('')}
+          ${[2, 26, 50, 74, 98, 122, 146, 170].map((x) => `<rect class="truck-road-dash" x="${x}" y="84.4" width="14" height="2.8" rx="1.4"/>`).join('')}
         </g>`;
 
       const speed = `
