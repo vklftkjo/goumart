@@ -644,6 +644,198 @@
       padding: 10px 14px;
     }
 
+    /* ── 실시간 날씨 레이어 (간판 내부, 글자 뒤) ── */
+    .wx-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      border-radius: 22px;
+      pointer-events: none;
+    }
+    .wx-layer .wx-sun {
+      position: absolute;
+      top: -52px;
+      right: -36px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 228, 140, 0.34) 0%, rgba(255, 228, 140, 0.13) 44%, rgba(255, 228, 140, 0) 70%);
+      animation: wxSunBreath 7s ease-in-out infinite;
+    }
+    @keyframes wxSunBreath {
+      0%, 100% { transform: scale(1); opacity: 0.78; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    .wx-layer .wx-cloud {
+      position: absolute;
+      width: var(--cw, 130px);
+      height: var(--ch, 40px);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      animation: wxCloudSway 9s ease-in-out infinite alternate;
+    }
+    .wx-layer .wx-cloud::before,
+    .wx-layer .wx-cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .wx-layer .wx-cloud::before {
+      width: calc(var(--cw, 130px) * 0.42);
+      height: calc(var(--cw, 130px) * 0.42);
+      left: calc(var(--cw, 130px) * 0.16);
+      top: calc(var(--cw, 130px) * -0.19);
+    }
+    .wx-layer .wx-cloud::after {
+      width: calc(var(--cw, 130px) * 0.34);
+      height: calc(var(--cw, 130px) * 0.34);
+      right: calc(var(--cw, 130px) * 0.14);
+      top: calc(var(--cw, 130px) * -0.13);
+    }
+    .wx-layer[data-wx="rain"] .wx-cloud { background: rgba(226, 232, 240, 0.18); }
+    @keyframes wxCloudSway {
+      from { transform: translateX(-10px); }
+      to { transform: translateX(12px); }
+    }
+    .wx-layer .wx-rain {
+      position: absolute;
+      top: -20px;
+      width: 2px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(219, 234, 254, 0), rgba(219, 234, 254, 0.6));
+      animation: wxRainFall linear infinite;
+    }
+    @keyframes wxRainFall {
+      0% { transform: translate3d(0, -24px, 0); opacity: 0; }
+      10% { opacity: 1; }
+      100% { transform: translate3d(-18px, 400px, 0); opacity: 0.7; }
+    }
+    .wx-layer .wx-snow {
+      position: absolute;
+      top: -20px;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
+      line-height: 1;
+      animation: wxSnowFall linear infinite;
+    }
+    @keyframes wxSnowFall {
+      0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.95; }
+      50% { transform: translate3d(16px, 190px, 0) rotate(80deg); }
+      100% { transform: translate3d(-12px, 400px, 0) rotate(170deg); opacity: 0.55; }
+    }
+    .weather-pill { cursor: default; }
+    .weather-pill.hidden { display: none; }
+    .weather-line {
+      position: relative;
+      z-index: 1;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin: -4px 0 14px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #FFFDF5;
+    }
+    .weather-line.show { display: flex; }
+
+    /* ── 오늘의 배달 현황 트럭 ── */
+    .delivery-board {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1.5px solid var(--brand-line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+    .delivery-board[data-delivery="busy"] { border-color: var(--clearance-line); }
+    .delivery-truck-wrap {
+      width: 122px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      overflow: hidden;
+    }
+    .delivery-truck-wrap svg { display: block; width: 100%; height: auto; }
+    .delivery-copy { flex: 1; min-width: 0; }
+    .delivery-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--brand-ink);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-line);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-bottom: 6px;
+    }
+    .delivery-board[data-delivery="busy"] .delivery-label {
+      color: var(--clearance-text);
+      background: var(--clearance-soft);
+      border-color: var(--clearance-line);
+    }
+    .delivery-text {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+    .truck-road-dash { fill: var(--brand-line); }
+    .truck-speed { stroke: var(--brand-line); }
+    .road-dashes { animation: roadMove 0.7s linear infinite; }
+    @keyframes roadMove {
+      from { transform: translateX(0); }
+      to { transform: translateX(-24px); }
+    }
+    .truck-bob { animation: truckBob 1.2s ease-in-out infinite; }
+    @keyframes truckBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+    .delivery-board[data-delivery="relaxed"] .truck-bob { animation-duration: 1.6s; }
+    .delivery-board[data-delivery="normal"] .truck-bob { animation-duration: 1s; }
+    .delivery-board[data-delivery="busy"] .truck-bob { animation-duration: 0.42s; }
+    .delivery-board[data-delivery="busy"] .road-dashes { animation-duration: 0.34s; }
+    .delivery-board[data-delivery="busy"] .truck-speed { animation: speedPulse 0.5s ease-in-out infinite; }
+    @keyframes speedPulse {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.85; }
+    }
+    .truck-wobble.is-wobbly {
+      transform-box: fill-box;
+      transform-origin: 50% 88%;
+      animation: truckWobble 0.5s ease-in-out infinite;
+    }
+    @keyframes truckWobble {
+      0%, 100% { transform: rotate(-3.5deg); }
+      25% { transform: rotate(2.5deg) translateY(-1.5px); }
+      50% { transform: rotate(3.5deg); }
+      75% { transform: rotate(-2.5deg) translateY(-1.5px); }
+    }
+    .sweat-drop { animation: sweatFly 0.72s ease-out infinite; }
+    .sweat-drop.d2 { animation-delay: 0.24s; }
+    .sweat-drop.d3 { animation-delay: 0.48s; }
+    @keyframes sweatFly {
+      0% { transform: translate(0, 0) scale(0.55); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translate(15px, -15px) scale(1.05); opacity: 0; }
+    }
+
     @media (min-width: 700px) {
       .wrap { padding: 28px 24px 48px; }
       .signboard { padding: 28px; }
@@ -651,6 +843,12 @@
       .deals-grid { grid-template-columns: repeat(2, 1fr); }
       .deal-card.is-clearance { grid-column: 1 / -1; }
       .info-grid { grid-template-columns: repeat(3, 1fr); }
+      .delivery-truck-wrap { width: 148px; }
+      .delivery-text { font-size: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wx-layer .wx-rain, .wx-layer .wx-snow, .wx-layer .wx-cloud, .wx-layer .wx-sun,
+      .truck-bob, .road-dashes, .truck-wobble.is-wobbly, .sweat-drop, .truck-speed { animation: none !important; }
     }
   </style>
 </head>
@@ -660,16 +858,21 @@
       <!-- 계절·명절별 직관적 캐릭터 일러스트 -->
       <svg class="sign-pattern" id="signPattern" viewBox="0 0 180 150" aria-hidden="true"></svg>
 
+      <!-- 실시간 날씨 효과 레이어 (비·눈·구름·햇살) -->
+      <div class="wx-layer" id="wxLayer" aria-hidden="true"></div>
+
       <div class="top-badges">
         <span class="status-pill" id="openPill">
           <span class="dot" id="openDot"></span>
           <span id="openText">매일 08:00 ~ 23:00</span>
         </span>
+        <span class="status-pill weather-pill hidden" id="weatherPill" aria-live="polite"></span>
       </div>
 
       <p class="greeting-line" id="greetingLine">🎄 메리 크리스마스! 따뜻한 연말 장보기</p>
       <h1>굿마트 가수원점</h1>
       <p class="sub">연중무휴 우리 동네 장보기</p>
+      <p class="weather-line" id="weatherLine" aria-live="polite"></p>
 
       <div class="ticker-box" aria-live="polite">
         <div class="ticker-text" id="tickerText">
@@ -686,6 +889,17 @@
         <a class="map-jump-btn" href="#location-map" style="white-space:nowrap">📍 오시는 길 · 주차</a>
       </div>
     </header>
+
+    <!-- 오늘의 배달 현황 트럭 위젯 -->
+    <section class="delivery-board" id="deliveryBoard" data-delivery="relaxed" aria-label="오늘의 배달 현황">
+      <div class="delivery-truck-wrap" aria-hidden="true">
+        <svg id="truckSvg" viewBox="0 0 160 96" role="presentation"></svg>
+      </div>
+      <div class="delivery-copy">
+        <span class="delivery-label" id="deliveryLabel">🚚 오늘의 배달 현황 · 여유</span>
+        <p class="delivery-text" id="deliveryText">지금 배달 여유 있어요! 주문 주시면 빠르게 달려갑니다 🚚</p>
+      </div>
+    </section>
 
     <section aria-labelledby="deals-title">
       <div class="section-head">
@@ -879,8 +1093,8 @@
     </section>
 
     <aside class="owner-box">
-      <h3>미화 님 확인용 · 계절 / 명절 / 시간대 미리보기</h3>
-      <p>실제 손님에게는 오늘 날짜·시각에 맞춰 자동 적용됩니다. 부드러운 톤과 배경 무늬를 버튼으로 바로 확인해 보세요!</p>
+      <h3>미화 님 확인용 · 계절 / 명절 / 시간대 / 날씨 / 배달 미리보기</h3>
+      <p>실제 손님에게는 오늘 날짜·시각·가수원동 실시간 날씨에 맞춰 자동 적용됩니다. 버튼으로 날씨 효과와 배달 트럭을 바로 확인해 보세요!</p>
 
       <div class="preview-label">계절 기본</div>
       <div class="preview-row" id="seasonControls">
@@ -904,6 +1118,22 @@
         <button class="preview-btn" data-daypart="morning">☀️ 아침</button>
         <button class="preview-btn" data-daypart="afternoon">🌤️ 점심</button>
         <button class="preview-btn" data-daypart="evening">🌙 저녁·야간</button>
+      </div>
+
+      <div class="preview-label">날씨 효과 (가수원동 실시간 자동 반영)</div>
+      <div class="preview-row" id="weatherControls">
+        <button class="preview-btn" data-weather="">자동(실제)</button>
+        <button class="preview-btn" data-weather="clear">☀️ 맑음</button>
+        <button class="preview-btn" data-weather="cloudy">☁️ 흐림</button>
+        <button class="preview-btn" data-weather="rain">🌧️ 비</button>
+        <button class="preview-btn" data-weather="snow">❄️ 눈</button>
+      </div>
+
+      <div class="preview-label">오늘의 배달 현황</div>
+      <div class="preview-row" id="deliveryControls">
+        <button class="preview-btn" data-delivery="relaxed">🚚 여유</button>
+        <button class="preview-btn" data-delivery="normal">📦 보통</button>
+        <button class="preview-btn" data-delivery="busy">💦 땀 뻘뻘</button>
       </div>
 
       <a class="prompt-btn" href="prompt:굿마트 안내 페이지에 특가 품목 가격이나 소식 추가할게요.">특가 가격 · 매장 소식 업데이트하기</a>
@@ -1165,6 +1395,285 @@
     });
     filterCat('pick');
     if (new URLSearchParams(location.search).has('owner')) document.body.classList.add('owner-view');
+
+    /* ─────────────────────────────────────────────
+       실시간 날씨 효과 (Open-Meteo 무료 API, 키 없음)
+       가수원동 좌표: 36.304149, 127.352283
+       API 실패·미니앱 네트워크 차단 시 오류 없이 기존 기본 상태로 폴백
+       ───────────────────────────────────────────── */
+    const WEATHER_API = 'https://api.open-meteo.com/v1/forecast?latitude=36.304149&longitude=127.352283&current=temperature_2m,weather_code&timezone=Asia%2FSeoul';
+
+    function mapWeatherCode(code) {
+      if (code === 0) return 'clear';
+      if ([1, 2, 3, 45, 48].includes(code)) return 'cloudy';
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || (code >= 95 && code <= 99)) return 'rain';
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+      return 'cloudy';
+    }
+
+    const weatherInfo = {
+      clear:  { sample: 4, badge: (t) => `☀️ 지금 가수원동 맑음${t}` },
+      cloudy: { sample: 4, badge: (t) => `☁️ 지금 가수원동 흐림${t}` },
+      rain:   { sample: 6, badge: (t) => `🌧️ 지금 가수원동 비 오는 중${t}` },
+      snow:   { sample: 0, badge: (t) => `❄️ 지금 가수원동 눈 오는 중${t}` }
+    };
+
+    const weatherLineText = {
+      rain: '☔ 비 오는 날 방문·배달 안내 — 우산 챙겨 오시고, 비 오셔도 가수원동·도안동·관저동 배달해 드려요.',
+      snow: '❄️ 눈 오는 날 안내 — 길이 미끄러우니 천천히 오세요. 배달도 조심히 다녀오겠습니다.'
+    };
+
+    let weatherMode = 'auto';   // 'auto' | 'clear' | 'cloudy' | 'rain' | 'snow'
+    let realWeather = null;     // API에서 받은 날씨 상태
+    let realTemp = null;        // API에서 받은 현재 기온(°C)
+
+    function buildWeatherLayer(state) {
+      const layer = document.getElementById('wxLayer');
+      if (!state) {
+        layer.innerHTML = '';
+        layer.removeAttribute('data-wx');
+        return;
+      }
+      layer.setAttribute('data-wx', state);
+      let html = '';
+
+      if (state === 'clear') {
+        html += `<span class="wx-sun"></span>`;
+      }
+
+      if (state === 'cloudy' || state === 'rain' || state === 'snow') {
+        html += `<span class="wx-cloud" style="--cw:118px;--ch:34px;top:14%;left:6%;animation-duration:11s;animation-delay:-3s;opacity:.85;"></span>`;
+        html += `<span class="wx-cloud" style="--cw:156px;--ch:44px;top:52%;left:22%;animation-duration:14s;animation-delay:-8s;opacity:.65;"></span>`;
+      }
+
+      if (state === 'rain') {
+        for (let i = 0; i < 30; i++) {
+          const left = ((i * 3.4 + Math.random() * 3) % 100).toFixed(1);
+          const h = (12 + Math.random() * 9).toFixed(1);
+          const dur = (0.9 + Math.random() * 0.45).toFixed(2);
+          const delay = (-Math.random() * 1.3).toFixed(2);
+          html += `<span class="wx-rain" style="left:${left}%;height:${h}px;animation-duration:${dur}s;animation-delay:${delay}s;opacity:${(0.45 + Math.random() * 0.4).toFixed(2)};"></span>`;
+        }
+      }
+
+      if (state === 'snow') {
+        const glyphs = ['❄', '❅', '❆'];
+        for (let i = 0; i < 22; i++) {
+          const left = ((i * 4.6 + Math.random() * 4) % 100).toFixed(1);
+          const size = (10 + Math.random() * 9).toFixed(1);
+          const dur = (4 + Math.random() * 3.5).toFixed(2);
+          const delay = (-Math.random() * 7).toFixed(2);
+          html += `<span class="wx-snow" style="left:${left}%;font-size:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;opacity:${(0.55 + Math.random() * 0.4).toFixed(2)};">${glyphs[i % 3]}</span>`;
+        }
+      }
+
+      layer.innerHTML = html;
+    }
+
+    function renderWeather() {
+      const pill = document.getElementById('weatherPill');
+      const line = document.getElementById('weatherLine');
+
+      let state = null;
+      let temp = null;
+      let isPreview = false;
+
+      if (weatherMode === 'auto') {
+        state = realWeather;
+        temp = realTemp;
+      } else {
+        state = weatherMode;
+        temp = (realTemp !== null) ? realTemp : weatherInfo[state].sample;
+        isPreview = true;
+      }
+
+      document.querySelectorAll('#weatherControls .preview-btn').forEach((b) => {
+        const key = b.dataset.weather || 'auto';
+        b.classList.toggle('selected', key === weatherMode);
+      });
+
+      if (!state) {
+        // 자동 모드 + 응답 없음 → 기존 기본 상태 유지 (오류 없음)
+        pill.classList.add('hidden');
+        pill.textContent = '';
+        line.classList.remove('show');
+        line.textContent = '';
+        buildWeatherLayer(null);
+        document.body.removeAttribute('data-weather');
+        return;
+      }
+
+      const tempTxt = (temp === null) ? '' : ` · ${temp}°C`;
+      pill.textContent = `${weatherInfo[state].badge(tempTxt)}${isPreview ? ' · 미리보기' : ''}`;
+      pill.classList.remove('hidden');
+
+      if (weatherLineText[state]) {
+        line.textContent = weatherLineText[state];
+        line.classList.add('show');
+      } else {
+        line.classList.remove('show');
+        line.textContent = '';
+      }
+
+      buildWeatherLayer(state);
+      document.body.setAttribute('data-weather', state);
+    }
+
+    function loadWeather() {
+      if (typeof fetch !== 'function') return;
+      let controller = null;
+      let timer = null;
+      try {
+        if (typeof AbortController === 'function') {
+          controller = new AbortController();
+          timer = setTimeout(() => controller.abort(), 5000);
+        }
+        fetch(WEATHER_API, { signal: controller ? controller.signal : undefined, cache: 'no-store' })
+          .then((res) => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then((data) => {
+            const cur = data && data.current;
+            if (!cur || typeof cur.weather_code !== 'number') throw new Error('no current weather');
+            realWeather = mapWeatherCode(cur.weather_code);
+            realTemp = (typeof cur.temperature_2m === 'number') ? Math.round(cur.temperature_2m) : null;
+            if (weatherMode === 'auto') renderWeather();
+          })
+          .catch(() => {
+            // API 실패(미니앱 네트워크 차단 포함) → 조용히 기본 상태로 폴백
+            realWeather = null;
+            realTemp = null;
+            if (weatherMode === 'auto') renderWeather();
+          })
+          .finally(() => { if (timer) clearTimeout(timer); });
+      } catch (e) {
+        // 어떤 환경에서도 오류 없이 기본 상태 유지
+      }
+    }
+
+    document.querySelectorAll('#weatherControls .preview-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        weatherMode = btn.dataset.weather || 'auto';
+        renderWeather();
+      });
+    });
+
+    /* ─────────────────────────────────────────────
+       오늘의 배달 현황 트럭 (relaxed 여유 / normal 보통 / busy 땀 뻘뻘)
+       사장님이 상태를 바꿀 때는 아래 한 줄만 고치면 됩니다.
+       또는 주소 뒤에 ?delivery=busy / ?delivery=normal / ?delivery=relaxed
+       ───────────────────────────────────────────── */
+    const DELIVERY_STATUS = 'relaxed'; // 'relaxed' | 'normal' | 'busy'
+
+    const deliveryInfo = {
+      relaxed: {
+        state: '여유',
+        text: '지금 배달 여유 있어요! 주문 주시면 빠르게 달려갑니다 🚚'
+      },
+      normal: {
+        state: '적당히 바쁨',
+        text: '지금 배달이 적당히 있어요! 순서대로 꼼꼼히 챙겨 가고 있습니다 📦'
+      },
+      busy: {
+        state: '배달 많음',
+        text: '지금 주문이 밀려 트럭이 땀 흘리며 열심히 달리고 있어요! 조금만 여유 있게 기다려 주세요 💦'
+      }
+    };
+
+    function truckMarkup(status) {
+      const road = `
+        <g class="road-dashes">
+          ${[2, 26, 50, 74, 98, 122, 146].map((x) => `<rect class="truck-road-dash" x="${x}" y="84.4" width="14" height="2.8" rx="1.4"/>`).join('')}
+        </g>`;
+
+      const speed = `
+        <g class="truck-speed" stroke-width="2.4" stroke-linecap="round" fill="none">
+          <line x1="1" y1="30" x2="8" y2="30"/>
+          <line x1="3" y1="44" x2="8" y2="44"/>
+          <line x1="1" y1="57" x2="8" y2="57"/>
+        </g>`;
+
+      let cargo = '';
+      if (status === 'relaxed') {
+        cargo = `
+          <rect x="18" y="28" width="70" height="30" rx="4" fill="none" stroke="#A7D7B8" stroke-width="1.6" stroke-dasharray="4 4"/>
+          <path d="M53 37.5 c-2.4-3.6 -8-2.4 -8 1.6 c0 4.4 8 9 8 9 s8-4.6 8-9 c0-4 -5.6-5.2 -8-1.6Z" fill="#FB7185"/>`;
+      } else if (status === 'normal') {
+        cargo = `
+          <rect x="18" y="44" width="24" height="20" rx="3" fill="#FCD34D" stroke="#B45309" stroke-width="1.8"/>
+          <path d="M18 51 H42" stroke="#B45309" stroke-width="1.3" opacity="0.5"/>
+          <rect x="44" y="44" width="22" height="20" rx="3" fill="#FDBA74" stroke="#B45309" stroke-width="1.8"/>
+          <path d="M44 51 H66" stroke="#B45309" stroke-width="1.3" opacity="0.5"/>
+          <rect x="30" y="27" width="26" height="17" rx="3" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
+          <path d="M30 33 H56" stroke="#B45309" stroke-width="1.3" opacity="0.5"/>`;
+      } else {
+        cargo = `
+          <rect x="14" y="44" width="26" height="20" rx="3" fill="#FCD34D" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="38" y="42" width="28" height="22" rx="3" fill="#FDBA74" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="64" y="46" width="24" height="18" rx="3" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="20" y="28" width="24" height="17" rx="3" fill="#FDBA74" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="43" y="25" width="26" height="18" rx="3" fill="#FCD34D" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="64" y="30" width="22" height="17" rx="3" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="32" y="13" width="22" height="14" rx="3" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="52" y="12" width="20" height="15" rx="3" fill="#FDBA74" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="41" y="3" width="18" height="12" rx="3" fill="#FCD34D" stroke="#B45309" stroke-width="1.8"/>`;
+      }
+
+      const sweat = (status === 'busy') ? `
+        <g transform="translate(126,24)"><path class="sweat-drop" d="M0 -5 C3 -1.4 4.2 0.8 4.2 2.6 A4.2 4.2 0 1 1 -4.2 2.6 C-4.2 0.8 -3 -1.4 0 -5Z" fill="#60A5FA"/></g>
+        <g transform="translate(137,38) scale(0.8)"><path class="sweat-drop d2" d="M0 -5 C3 -1.4 4.2 0.8 4.2 2.6 A4.2 4.2 0 1 1 -4.2 2.6 C-4.2 0.8 -3 -1.4 0 -5Z" fill="#93C5FD"/></g>
+        <g transform="translate(118,18) scale(0.72)"><path class="sweat-drop d3" d="M0 -5 C3 -1.4 4.2 0.8 4.2 2.6 A4.2 4.2 0 1 1 -4.2 2.6 C-4.2 0.8 -3 -1.4 0 -5Z" fill="#BFDBFE"/></g>` : '';
+
+      return `
+        ${road}
+        ${speed}
+        <g class="truck-wobble${status === 'busy' ? ' is-wobbly' : ''}">
+          <g class="truck-bob">
+            <!-- 짐칸 -->
+            <rect x="12" y="22" width="82" height="42" rx="7" fill="#F8FAF7" stroke="#35634D" stroke-width="2.5"/>
+            ${cargo}
+            <!-- 섀시 -->
+            <rect x="10" y="61" width="130" height="7" rx="3.5" fill="#244636"/>
+            <!-- 운전석 -->
+            <path d="M94 34 H114 Q122 34 126 42 L133 56 Q136 61 136 64 H94 Z" fill="#15803D" stroke="#14532D" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M102 40 H114 Q119 40 122 46 L126 55 H102 Z" fill="#DBEAFE" stroke="#14532D" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="132" cy="59" r="2.5" fill="#FDE68A"/>
+            <!-- 바퀴 -->
+            <circle cx="38" cy="73" r="9.5" fill="#1F2937"/>
+            <circle cx="38" cy="73" r="3.8" fill="#D1D5DB"/>
+            <circle cx="110" cy="73" r="9.5" fill="#1F2937"/>
+            <circle cx="110" cy="73" r="3.8" fill="#D1D5DB"/>
+          </g>
+          ${sweat}
+        </g>`;
+    }
+
+    let currentDelivery = (function () {
+      const p = new URLSearchParams(location.search).get('delivery');
+      return (p === 'relaxed' || p === 'normal' || p === 'busy') ? p : DELIVERY_STATUS;
+    })();
+
+    function applyDelivery(status) {
+      if (!deliveryInfo[status]) status = 'relaxed';
+      currentDelivery = status;
+      const board = document.getElementById('deliveryBoard');
+      board.setAttribute('data-delivery', status);
+      document.getElementById('truckSvg').innerHTML = truckMarkup(status);
+      document.getElementById('deliveryLabel').textContent = `🚚 오늘의 배달 현황 · ${deliveryInfo[status].state}`;
+      document.getElementById('deliveryText').textContent = deliveryInfo[status].text;
+      document.querySelectorAll('#deliveryControls .preview-btn').forEach((b) => {
+        b.classList.toggle('selected', b.dataset.delivery === status);
+      });
+    }
+
+    document.querySelectorAll('#deliveryControls .preview-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyDelivery(btn.dataset.delivery));
+    });
+
+    applyDelivery(currentDelivery);
+    renderWeather();
+    loadWeather();
   </script>
 </body>
 </html>
