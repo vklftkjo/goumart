@@ -761,7 +761,7 @@
     }
     .delivery-board[data-delivery="busy"] { border-color: var(--clearance-line); }
     .delivery-truck-wrap {
-      width: 122px;
+      width: 130px;
       flex-shrink: 0;
       border-radius: 12px;
       background: var(--brand-soft);
@@ -830,6 +830,7 @@
     .sweat-drop { animation: sweatFly 0.72s ease-out infinite; }
     .sweat-drop.d2 { animation-delay: 0.24s; }
     .sweat-drop.d3 { animation-delay: 0.48s; }
+    .sweat-drop.d4 { animation-delay: 0.6s; }
     @keyframes sweatFly {
       0% { transform: translate(0, 0) scale(0.55); opacity: 0; }
       25% { opacity: 1; }
@@ -843,7 +844,7 @@
       .deals-grid { grid-template-columns: repeat(2, 1fr); }
       .deal-card.is-clearance { grid-column: 1 / -1; }
       .info-grid { grid-template-columns: repeat(3, 1fr); }
-      .delivery-truck-wrap { width: 148px; }
+      .delivery-truck-wrap { width: 164px; }
       .delivery-text { font-size: 16px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -869,9 +870,9 @@
         <span class="status-pill weather-pill hidden" id="weatherPill" aria-live="polite"></span>
       </div>
 
-      <p class="greeting-line" id="greetingLine">🎄 메리 크리스마스! 따뜻한 연말 장보기</p>
+      <p class="greeting-line" id="greetingLine">🎄 메리 크리스마스! 따뜻하고 풍성한 연말 보내세요</p>
       <h1>굿마트 가수원점</h1>
-      <p class="sub">연중무휴 우리 동네 장보기</p>
+      <p class="sub">매일의 신선함을 책임지겠습니다</p>
       <p class="weather-line" id="weatherLine" aria-live="polite"></p>
 
       <div class="ticker-box" aria-live="polite">
@@ -893,11 +894,11 @@
     <!-- 오늘의 배달 현황 트럭 위젯 -->
     <section class="delivery-board" id="deliveryBoard" data-delivery="relaxed" aria-label="오늘의 배달 현황">
       <div class="delivery-truck-wrap" aria-hidden="true">
-        <svg id="truckSvg" viewBox="-4 -10 168 108" role="presentation"></svg>
+        <svg id="truckSvg" viewBox="-6 -22 180 128" role="presentation"></svg>
       </div>
       <div class="delivery-copy">
         <span class="delivery-label" id="deliveryLabel">🚚 오늘의 배달 현황 · 여유</span>
-        <p class="delivery-text" id="deliveryText">지금 배달 여유 있어요! 주문 주시면 빠르게 달려갑니다 🚚</p>
+        <p class="delivery-text" id="deliveryText">배달 여유 있어요! 주문 주시면 빠르게 달려갑니다 🚚</p>
       </div>
     </section>
 
@@ -1241,23 +1242,23 @@
     };
 
     const seasonInfo = {
-      spring: { word: '🌸 산뜻한 봄날 장보기' },
-      summer: { word: '🍉 시원한 여름 장보기' },
-      autumn: { word: '🍂 풍성한 가을 장보기' },
-      winter: { word: '❄️ 따뜻한 겨울 장보기' }
+      spring: { word: '🌸 산뜻한 봄날, 신선함이 가득해요' },
+      summer: { word: '🍉 시원한 여름, 싱그러움이 가득해요' },
+      autumn: { word: '🍂 풍성한 가을, 먹거리가 넉넉해요' },
+      winter: { word: '❄️ 따뜻한 겨울, 정이 오가는 우리 동네' }
     };
 
     const specialInfo = {
-      christmas: { word: '🎄 메리 크리스마스! 따뜻한 연말 장보기' },
-      seollal: { word: '🧧 새해 복 많이 받으세요 · 설 명절 장보기' },
-      daeboreum: { word: '🌕 보름달처럼 넉넉한 정월대보름 장보기' },
-      chuseok: { word: '🎑 풍성한 한가위 · 추석 명절 장보기' }
+      christmas: { word: '🎄 메리 크리스마스! 따뜻하고 풍성한 연말 보내세요' },
+      seollal: { word: '🧧 새해 복 많이 받으세요! 풍성한 설 명절 보내세요' },
+      daeboreum: { word: '🌕 보름달처럼 넉넉한 한 해 보내세요' },
+      chuseok: { word: '🎑 풍성한 한가위 보내세요' }
     };
 
     const daypartInfo = {
-      morning: '☀️ 좋은 아침입니다! 오전 8시부터 열려 있어요',
-      afternoon: '🌤️ 알뜰한 낮 장보기 시간이에요',
-      evening: '🌙 퇴근길 저녁 장보기, 밤 11시까지 열려 있어요',
+      morning: '☀️ 상쾌한 아침이에요 · 오전 8시부터 열려 있어요',
+      afternoon: '🌤️ 기분 좋은 오후, 알뜰하게 채워 가세요',
+      evening: '🌙 퇴근길 편하게 들르세요 · 밤 11시까지 열려 있어요',
       night: '✨ 내일 아침 8시에 다시 문 열어요'
     };
 
@@ -1335,10 +1336,10 @@
     const openText = document.getElementById('openText');
     if (isOpen) {
       openDot.classList.remove('closed');
-      openText.textContent = '지금 영업중 · 08:00 ~ 23:00';
+      openText.textContent = '영업중 · 08:00 ~ 23:00';
     } else {
       openDot.classList.add('closed');
-      openText.textContent = '영업 마감 · 매일 08:00 ~ 23:00';
+      openText.textContent = '영업 종료 · 매일 08:00 ~ 23:00';
     }
 
     document.querySelectorAll('#seasonControls .preview-btn').forEach((btn) => {
@@ -1413,10 +1414,10 @@
     }
 
     const weatherInfo = {
-      clear:  { sample: 4, badge: (t) => `☀️ 지금 가수원동 맑음${t}` },
-      cloudy: { sample: 4, badge: (t) => `☁️ 지금 가수원동 흐림${t}` },
-      rain:   { sample: 6, badge: (t) => `🌧️ 지금 가수원동 비 오는 중${t}` },
-      snow:   { sample: 0, badge: (t) => `❄️ 지금 가수원동 눈 오는 중${t}` }
+      clear:  { sample: 4, badge: (t) => `☀️ 가수원동 맑음${t}` },
+      cloudy: { sample: 4, badge: (t) => `☁️ 가수원동 흐림${t}` },
+      rain:   { sample: 6, badge: (t) => `🌧️ 가수원동 비 오는 중${t}` },
+      snow:   { sample: 0, badge: (t) => `❄️ 가수원동 눈 오는 중${t}` }
     };
 
     const weatherLineText = {
@@ -1571,15 +1572,15 @@
     const deliveryInfo = {
       relaxed: {
         state: '여유',
-        text: '지금 배달 여유 있어요! 주문 주시면 빠르게 달려갑니다 🚚'
+        text: '배달 여유 있어요! 주문 주시면 빠르게 달려갑니다 🚚'
       },
       normal: {
         state: '적당히 바쁨',
-        text: '지금 배달이 적당히 있어요! 순서대로 꼼꼼히 챙겨 가고 있습니다 📦'
+        text: '배달이 적당히 있어요! 순서대로 꼼꼼히 챙겨 가고 있습니다 📦'
       },
       busy: {
         state: '배달 많음',
-        text: '지금 주문이 밀려 트럭이 땀 흘리며 열심히 달리고 있어요! 조금만 여유 있게 기다려 주세요 💦'
+        text: '주문이 밀려 트럭이 땀 흘리며 열심히 달리고 있어요! 조금만 여유 있게 기다려 주세요 💦'
       }
     };
 
@@ -1593,7 +1594,7 @@
       { from: 16 * 60,      to: 19 * 60,       status: 'busy',    state: '배달 많음',   text: '가장 바쁜 시간이라 트럭이 땀 뻘뻘 흘리며 뒤뚱뒤뚱 달리고 있어요! 조금만 여유 있게 기다려 주세요 💦' },
       { from: 19 * 60,      to: 23 * 60,       status: 'relaxed', state: '여유',       text: '저녁 시간은 한가해서 배달이 아주 빠르고 여유로워요 🚚' }
     ];
-    const DELIVERY_CLOSED = { status: 'relaxed', state: '영업 마감', text: '지금은 영업 마감 시간이에요 · 내일 아침 8시에 다시 문 엽니다 🌙' };
+    const DELIVERY_CLOSED = { status: 'relaxed', state: '영업 종료', text: '영업 종료 시간이에요 · 내일 아침 8시에 다시 문 엽니다 🌙' };
 
     function deliveryByTime() {
       const k = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
@@ -1607,46 +1608,75 @@
     function truckMarkup(status) {
       const road = `
         <g class="road-dashes">
-          ${[2, 26, 50, 74, 98, 122, 146, 170].map((x) => `<rect class="truck-road-dash" x="${x}" y="84.4" width="14" height="2.8" rx="1.4"/>`).join('')}
+          ${[-24, 0, 24, 48, 72, 96, 120, 144, 168, 192].map((x) => `<rect class="truck-road-dash" x="${x}" y="95" width="14" height="3" rx="1.5"/>`).join('')}
         </g>`;
 
       const speed = `
         <g class="truck-speed" stroke-width="2.4" stroke-linecap="round" fill="none">
-          <line x1="1" y1="30" x2="8" y2="30"/>
-          <line x1="3" y1="44" x2="8" y2="44"/>
-          <line x1="1" y1="57" x2="8" y2="57"/>
+          <line x1="-3" y1="34" x2="4" y2="34"/>
+          <line x1="-1" y1="50" x2="4" y2="50"/>
+          <line x1="-3" y1="66" x2="4" y2="66"/>
         </g>`;
 
       let cargo = '';
       if (status === 'relaxed') {
         cargo = `
-          <rect x="18" y="28" width="70" height="30" rx="4" fill="none" stroke="#A7D7B8" stroke-width="1.6" stroke-dasharray="4 4"/>
-          <path d="M53 37.5 c-2.4-3.6 -8-2.4 -8 1.6 c0 4.4 8 9 8 9 s8-4.6 8-9 c0-4 -5.6-5.2 -8-1.6Z" fill="#FB7185"/>`;
+          <rect x="16" y="36" width="66" height="28" rx="7" fill="none" stroke="#A7D7B8" stroke-width="1.8" stroke-dasharray="4.5 4.5"/>
+          <path d="M51 42.5 c-2.8-4 -9-2.7 -9 1.9 c0 5 9 10.4 9 10.4 s9-5.4 9-10.4 c0-4.6 -6.2-5.9 -9-1.9Z" fill="#FB7185"/>
+          <circle cx="43.5" cy="45.5" r="1.6" fill="#FFFFFF" opacity="0.6"/>`;
       } else if (status === 'normal') {
         cargo = `
-          <rect x="18" y="44" width="24" height="20" rx="3" fill="#FCD34D" stroke="#B45309" stroke-width="1.8"/>
-          <path d="M18 51 H42" stroke="#B45309" stroke-width="1.3" opacity="0.5"/>
-          <rect x="44" y="44" width="22" height="20" rx="3" fill="#FDBA74" stroke="#B45309" stroke-width="1.8"/>
-          <path d="M44 51 H66" stroke="#B45309" stroke-width="1.3" opacity="0.5"/>
-          <rect x="30" y="27" width="26" height="17" rx="3" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
-          <path d="M30 33 H56" stroke="#B45309" stroke-width="1.3" opacity="0.5"/>`;
+          <rect x="15" y="48" width="25" height="20" rx="4" fill="#FCD34D" stroke="#B45309" stroke-width="1.8"/>
+          <path d="M15 55 H40" stroke="#B45309" stroke-width="1.3" opacity="0.5"/>
+          <rect x="40" y="48" width="25" height="20" rx="4" fill="#FDBA74" stroke="#B45309" stroke-width="1.8"/>
+          <path d="M40 55 H65" stroke="#B45309" stroke-width="1.3" opacity="0.5"/>
+          <rect x="26" y="30" width="26" height="18" rx="4" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
+          <path d="M26 36.5 H52" stroke="#B45309" stroke-width="1.3" opacity="0.5"/>`;
       } else {
         cargo = `
-          <rect x="14" y="44" width="26" height="20" rx="3" fill="#FCD34D" stroke="#B45309" stroke-width="1.8"/>
-          <rect x="38" y="42" width="28" height="22" rx="3" fill="#FDBA74" stroke="#B45309" stroke-width="1.8"/>
-          <rect x="64" y="46" width="24" height="18" rx="3" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
-          <rect x="20" y="28" width="24" height="17" rx="3" fill="#FDBA74" stroke="#B45309" stroke-width="1.8"/>
-          <rect x="43" y="25" width="26" height="18" rx="3" fill="#FCD34D" stroke="#B45309" stroke-width="1.8"/>
-          <rect x="64" y="30" width="22" height="17" rx="3" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
-          <rect x="32" y="13" width="22" height="14" rx="3" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
-          <rect x="52" y="12" width="20" height="15" rx="3" fill="#FDBA74" stroke="#B45309" stroke-width="1.8"/>
-          <rect x="41" y="3" width="18" height="12" rx="3" fill="#FCD34D" stroke="#B45309" stroke-width="1.8"/>`;
+          <rect x="12" y="48" width="25" height="20" rx="4" fill="#FCD34D" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="36" y="46" width="28" height="22" rx="4" fill="#FDBA74" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="63" y="50" width="21" height="18" rx="4" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="17" y="30" width="24" height="18" rx="4" fill="#FDBA74" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="40" y="27" width="25" height="19" rx="4" fill="#FCD34D" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="64" y="32" width="20" height="18" rx="4" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="30" y="14" width="23" height="16" rx="4" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="51" y="13" width="20" height="17" rx="4" fill="#FDBA74" stroke="#B45309" stroke-width="1.8"/>
+          <rect x="40" y="1" width="19" height="13" rx="4" fill="#FCD34D" stroke="#B45309" stroke-width="1.8"/>`;
       }
 
+      const face = (status === 'relaxed') ? `
+          <ellipse cx="104" cy="55.5" rx="5.6" ry="3.3" fill="#FDA4AF" opacity="0.85"/>
+          <ellipse cx="147" cy="55.5" rx="5.6" ry="3.3" fill="#FDA4AF" opacity="0.85"/>
+          <path d="M106 46 Q113 37 120 46" fill="none" stroke="#14532D" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M131 46 Q138 37 145 46" fill="none" stroke="#14532D" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M113 51 Q126 63 139 51" fill="none" stroke="#14532D" stroke-width="2.6" stroke-linecap="round"/>`
+        : (status === 'normal') ? `
+          <ellipse cx="104" cy="55.5" rx="5.2" ry="2.9" fill="#FDA4AF" opacity="0.55"/>
+          <ellipse cx="147" cy="55.5" rx="5.2" ry="2.9" fill="#FDA4AF" opacity="0.55"/>
+          <ellipse cx="113" cy="41" rx="7.5" ry="8.5" fill="#FFFFFF" stroke="#14532D" stroke-width="1.8"/>
+          <ellipse cx="139" cy="41" rx="7.5" ry="8.5" fill="#FFFFFF" stroke="#14532D" stroke-width="1.8"/>
+          <circle cx="114.8" cy="42" r="4.1" fill="#1F2937"/>
+          <circle cx="140.8" cy="42" r="4.1" fill="#1F2937"/>
+          <circle cx="113.3" cy="40.4" r="1.5" fill="#FFFFFF"/>
+          <circle cx="139.3" cy="40.4" r="1.5" fill="#FFFFFF"/>
+          <path d="M114 51 Q126 63 138 51 Z" fill="#EF4444" stroke="#14532D" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M120 55.5 Q126 60.5 132 55.5 Z" fill="#FCA5A5"/>`
+        : `
+          <ellipse cx="104" cy="55.5" rx="5.8" ry="3.5" fill="#FB7185" opacity="0.9"/>
+          <ellipse cx="147" cy="55.5" rx="5.8" ry="3.5" fill="#FB7185" opacity="0.9"/>
+          <path d="M105 32 L117 35.5" fill="none" stroke="#14532D" stroke-width="2" stroke-linecap="round"/>
+          <path d="M147 32 L135 35.5" fill="none" stroke="#14532D" stroke-width="2" stroke-linecap="round"/>
+          <path d="M106 39 L117 43.5 L106 48" fill="none" stroke="#14532D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M146 39 L135 43.5 L146 48" fill="none" stroke="#14532D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="126" cy="54.5" rx="7" ry="5.2" fill="#9F1239" stroke="#14532D" stroke-width="1.8"/>
+          <path d="M122 56 Q126 62.5 130 56 Z" fill="#FB7185" stroke="#14532D" stroke-width="1.3" stroke-linejoin="round"/>`;
+
       const sweat = (status === 'busy') ? `
-        <g transform="translate(126,24)"><path class="sweat-drop" d="M0 -5 C3 -1.4 4.2 0.8 4.2 2.6 A4.2 4.2 0 1 1 -4.2 2.6 C-4.2 0.8 -3 -1.4 0 -5Z" fill="#60A5FA"/></g>
-        <g transform="translate(137,38) scale(0.8)"><path class="sweat-drop d2" d="M0 -5 C3 -1.4 4.2 0.8 4.2 2.6 A4.2 4.2 0 1 1 -4.2 2.6 C-4.2 0.8 -3 -1.4 0 -5Z" fill="#93C5FD"/></g>
-        <g transform="translate(118,18) scale(0.72)"><path class="sweat-drop d3" d="M0 -5 C3 -1.4 4.2 0.8 4.2 2.6 A4.2 4.2 0 1 1 -4.2 2.6 C-4.2 0.8 -3 -1.4 0 -5Z" fill="#BFDBFE"/></g>` : '';
+        <g transform="translate(150,10) scale(1.4)"><path class="sweat-drop" d="M0 -5 C3 -1.4 4.2 0.8 4.2 2.6 A4.2 4.2 0 1 1 -4.2 2.6 C-4.2 0.8 -3 -1.4 0 -5Z" fill="#60A5FA"/></g>
+        <g transform="translate(164,24) scale(1.05)"><path class="sweat-drop d2" d="M0 -5 C3 -1.4 4.2 0.8 4.2 2.6 A4.2 4.2 0 1 1 -4.2 2.6 C-4.2 0.8 -3 -1.4 0 -5Z" fill="#93C5FD"/></g>
+        <g transform="translate(136,7) scale(0.95)"><path class="sweat-drop d3" d="M0 -5 C3 -1.4 4.2 0.8 4.2 2.6 A4.2 4.2 0 1 1 -4.2 2.6 C-4.2 0.8 -3 -1.4 0 -5Z" fill="#BFDBFE"/></g>
+        <g transform="translate(161,7) scale(0.8)"><path class="sweat-drop d4" d="M0 -5 C3 -1.4 4.2 0.8 4.2 2.6 A4.2 4.2 0 1 1 -4.2 2.6 C-4.2 0.8 -3 -1.4 0 -5Z" fill="#60A5FA"/></g>` : '';
 
       return `
         ${road}
@@ -1654,19 +1684,25 @@
         <g class="truck-wobble${status === 'busy' ? ' is-wobbly' : ''}">
           <g class="truck-bob">
             <!-- 짐칸 -->
-            <rect x="12" y="22" width="82" height="42" rx="7" fill="#F8FAF7" stroke="#35634D" stroke-width="2.5"/>
+            <rect x="8" y="28" width="82" height="42" rx="10" fill="#F8FAF7" stroke="#35634D" stroke-width="2.5"/>
             ${cargo}
             <!-- 섀시 -->
-            <rect x="10" y="61" width="130" height="7" rx="3.5" fill="#244636"/>
-            <!-- 운전석 -->
-            <path d="M94 34 H114 Q122 34 126 42 L133 56 Q136 61 136 64 H94 Z" fill="#15803D" stroke="#14532D" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M102 40 H114 Q119 40 122 46 L126 55 H102 Z" fill="#DBEAFE" stroke="#14532D" stroke-width="2" stroke-linejoin="round"/>
-            <circle cx="132" cy="59" r="2.5" fill="#FDE68A"/>
+            <rect x="10" y="70" width="140" height="8" rx="4" fill="#14532D"/>
+            <!-- 운전석 (큼직한 눈·표정이 있는 캐릭터 트럭) -->
+            <path d="M86 72 L86 42 Q86 20 108 20 L124 20 Q150 20 158 44 Q163 58 161 64 Q159 72 150 72 Z" fill="#16A34A" stroke="#14532D" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- 큰 앞유리창(얼굴) -->
+            <path d="M96 36 Q96 27 105 27 L124 27 Q144 27 152 46 Q155 53 152 57 Q149 60 144 60 L102 60 Q96 60 96 54 Z" fill="#E0F2FE" stroke="#14532D" stroke-width="2.2" stroke-linejoin="round"/>
+            ${face}
+            <!-- 전조등 · 범퍼 -->
+            <circle cx="156.5" cy="62.5" r="3.2" fill="#FDE68A" stroke="#14532D" stroke-width="1.5"/>
+            <rect x="148" y="67" width="18" height="8" rx="4" fill="#FBBF24" stroke="#14532D" stroke-width="1.8"/>
             <!-- 바퀴 -->
-            <circle cx="38" cy="73" r="9.5" fill="#1F2937"/>
-            <circle cx="38" cy="73" r="3.8" fill="#D1D5DB"/>
-            <circle cx="110" cy="73" r="9.5" fill="#1F2937"/>
-            <circle cx="110" cy="73" r="3.8" fill="#D1D5DB"/>
+            <circle cx="32" cy="79" r="13" fill="#1F2937"/>
+            <circle cx="32" cy="79" r="6.5" fill="#E5E7EB"/>
+            <circle cx="32" cy="79" r="3.2" fill="#16A34A"/>
+            <circle cx="128" cy="79" r="13" fill="#1F2937"/>
+            <circle cx="128" cy="79" r="6.5" fill="#E5E7EB"/>
+            <circle cx="128" cy="79" r="3.2" fill="#16A34A"/>
           </g>
           ${sweat}
         </g>`;
